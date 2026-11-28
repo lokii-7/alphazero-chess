@@ -1,5 +1,7 @@
 # alphazero-chess
 
+![AlphaZero Chess Self-Play & Architecture Preview](./alphazero_preview.gif)
+
 > **TL;DR**
 > Two self-contained AlphaZero implementations in PyTorch: a full-rule **Chess** engine (`Chess/`) with a C++17 bitboard + LibTorch JIT self-play backend, PGN pretraining, a Chess.com-style interactive GUI (`eval/`), and a Stockfish gauntlet (~**1360 Elo** vs native Stockfish 17.1 `UCI_Elo` at 1024 MCTS sims after 49 H100 RL iterations), plus a compact **Go** learning sandbox (`MCTS/`).
 >
