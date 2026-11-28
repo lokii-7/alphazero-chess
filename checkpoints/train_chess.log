@@ -1,0 +1,18 @@
+GPU=NVIDIA GeForce RTX 4050 Laptop GPU torch=2.13.0+cu130 cuda=13.0
+device=cuda amp=True channels=96 blocks=8 network_parameters=2,042,503 action_size=4672
+Rule environment: python-chess; MCTS uses compact nodes, tree reuse, and rolling-pool batching.
+iteration=1 total_games=32 samples=5204 avg_plies=162.6 W/D/B=14/12/6 trunc=9 replay=5204 steps=81 loss=7.7413 policy=7.5824 value=0.1588 sp_sec=145.7 tr_sec=2.1 total_sec=147.8
+iteration=2 total_games=64 samples=5686 avg_plies=177.7 W/D/B=8/15/9 trunc=5 replay=10890 steps=170 loss=6.1564 policy=6.0690 value=0.0874 sp_sec=164.6 tr_sec=3.9 total_sec=168.6
+iteration=3 total_games=96 samples=5711 avg_plies=178.5 W/D/B=11/12/9 trunc=3 replay=16601 steps=256 loss=5.0497 policy=4.9727 value=0.0770 sp_sec=179.6 tr_sec=5.9 total_sec=185.6
+iteration=4 total_games=128 samples=4531 avg_plies=141.6 W/D/B=5/20/7 trunc=1 replay=21132 steps=256 loss=4.0881 policy=4.0290 value=0.0591 sp_sec=158.7 tr_sec=5.9 total_sec=164.6
+iteration=5 total_games=160 samples=3881 avg_plies=121.3 W/D/B=3/25/4 trunc=0 replay=25013 steps=256 loss=3.4866 policy=3.4351 value=0.0516 sp_sec=134.8 tr_sec=6.0 total_sec=142.7
+iteration=6 total_games=192 samples=3182 avg_plies=99.4 W/D/B=5/25/2 trunc=0 replay=28195 steps=256 loss=3.0340 policy=2.9838 value=0.0502 sp_sec=126.0 tr_sec=6.1 total_sec=132.1
+iteration=7 total_games=224 samples=3392 avg_plies=106.0 W/D/B=2/28/2 trunc=0 replay=31587 steps=256 loss=2.7530 policy=2.7060 value=0.0470 sp_sec=142.9 tr_sec=6.2 total_sec=149.2
+iteration=8 total_games=256 samples=2902 avg_plies=90.7 W/D/B=2/29/1 trunc=0 replay=34489 steps=256 loss=2.5173 policy=2.4741 value=0.0432 sp_sec=122.9 tr_sec=6.0 total_sec=129.0
+iteration=9 total_games=288 samples=2688 avg_plies=84.0 W/D/B=2/26/4 trunc=0 replay=37177 steps=256 loss=2.3124 policy=2.2703 value=0.0420 sp_sec=117.9 tr_sec=6.9 total_sec=124.8
+iteration=10 total_games=320 samples=3471 avg_plies=108.5 W/D/B=2/30/0 trunc=4 replay=40648 steps=256 loss=2.1805 policy=2.1407 value=0.0397 sp_sec=137.1 tr_sec=6.3 total_sec=147.8
+iteration=11 total_games=352 samples=2859 avg_plies=89.3 W/D/B=2/26/4 trunc=0 replay=43507 steps=256 loss=2.0496 policy=2.0076 value=0.0420 sp_sec=116.9 tr_sec=6.1 total_sec=123.1
+iteration=12 total_games=384 samples=2073 avg_plies=64.8 W/D/B=1/29/2 trunc=1 replay=45580 steps=256 loss=1.9037 policy=1.8634 value=0.0403 sp_sec=106.9 tr_sec=6.1 total_sec=113.1
+iteration=13 total_games=416 samples=2396 avg_plies=74.9 W/D/B=1/29/2 trunc=0 replay=47976 steps=256 loss=1.8047 policy=1.7632 value=0.0416 sp_sec=103.3 tr_sec=6.0 total_sec=109.3
+iteration=14 total_games=448 samples=1882 avg_plies=58.8 W/D/B=0/27/5 trunc=0 replay=49858 steps=256 loss=1.7068 policy=1.6595 value=0.0473 sp_sec=82.3 tr_sec=6.3 total_sec=88.8
+iteration=15 total_games=480 samples=2152 avg_plies=67.2 W/D/B=3/26/3 trunc=0 replay=52010 steps=256 loss=1.6414 policy=1.5926 value=0.0488 sp_sec=94.1 tr_sec=6.4 total_sec=105.0
