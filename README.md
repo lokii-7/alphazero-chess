@@ -3,7 +3,7 @@
 ![AlphaZero Chess Self-Play & Architecture Preview](./alphazero_preview.gif)
 
 > **TL;DR**
-> Two self-contained AlphaZero implementations in PyTorch: a full-rule **Chess** engine (`Chess/`) with a C++17 bitboard + LibTorch JIT self-play backend, PGN pretraining, a Chess.com-style interactive GUI (`eval/`), and a Stockfish gauntlet (~**1360 Elo** vs native Stockfish 17.1 `UCI_Elo` at 1024 MCTS sims after 49 H100 RL iterations), plus a compact **Go** learning sandbox (`MCTS/`).
+> A full-rule AlphaZero Chess engine in PyTorch + C++17 (`Chess/`) featuring a bitboard + LibTorch JIT self-play backend, PGN pretraining, a Chess.com-style interactive Pygame GUI (`eval/`), and a Stockfish 17.1 gauntlet (**~1360 Elo** at 1,024 MCTS sims after 49 H100 RL iterations).
 >
 > ```bash
 > # 1. Install PyTorch (CUDA recommended) + Chess/UI dependencies
@@ -25,9 +25,8 @@
 | Folder | Description | Docs |
 | :--- | :--- | :--- |
 | `Chess/` | Full-rule Chess AlphaZero (Python + C++17 bitboard/MCTS, PGN pretraining, evaluation, Pygame UI) | [`Chess/README.md`](./Chess/README.md) |
-| `eval/` | Chess.com-style interactive Pygame GUI to play human vs. trained MCTS policy | [`eval/README.md`](./eval/README.md) |
-| `MCTS/` | Compact, readable AlphaZero implementation for Go (default 5x5) | [`MCTS/README.md`](./MCTS/README.md) |
-| `checkpoints/` | Saved model checkpoints and sample training log | [`checkpoints/README.md`](./checkpoints/README.md) |
+| `eval/` | Chess.com-style interactive Pygame GUI to play human vs. trained MCTS policy & Stockfish gauntlet | [`eval/README.md`](./eval/README.md) |
+| `checkpoints/` | Saved model checkpoints, training log, and Stockfish benchmark results | [`checkpoints/README.md`](./checkpoints/README.md) |
 | `tests/` | Unit and end-to-end tests for Python & C++ Chess pipelines | [`tests/README.md`](./tests/README.md) |
 
 ### Root Files & Scripts
@@ -37,9 +36,7 @@
 | `train_chess.sh` | Launch/resume Chess self-play training tuned for an RTX 4050 (8 GB) laptop GPU |
 | `play_chess.sh` | Play Chess interactively with mouse clicks against `checkpoints/chess_rtx4050.pt` |
 | `train_h100.pbs` | PBS cluster job script for two-stage PGN pretraining + C++ LibTorch JIT RL on an H100 GPU |
-| `train_decent.sh` | Train/resume the compact 5x5 Go agent (`checkpoints/go_5x5_decent.pt`) |
-| `evaluate_model.sh` | Watch live 5x5 Go self-play in the terminal and benchmark against a random player |
-| `requirements-chess.txt` | Python dependencies (`python-chess>=1.999`, `pygame>=2.5`) beyond PyTorch |
+| `requirements-chess.txt` | Python dependencies (`python-chess>=1.999`, `pygame>=2.5`, `numpy>=1.24`) beyond PyTorch |
 | `.gitignore` | Ignores caches, virtualenvs, compiled `.so` artifacts, PGN datasets, and `*.replay.pt` (>100 MB) |
 | `AlphaZero.pdf` | Reference AlphaZero paper |
 
@@ -92,29 +89,19 @@ Environment variables recognized by `train_h100.pbs`:
 - `AZ_PGN_DIR` — directory scanned for `.pgn`, `.pgn.gz`, `.pgn.zst`, or `.zip` files for Stage 1 pretraining (defaults to `$AZ_CACHE_ROOT/pgn`).
 - `CONDA_SH` / `AZ_CONDA_ENV` — optional path to `conda.sh` and environment name to activate inside the PBS job.
 
-### Go (5x5 Educational Profile)
-
-```bash
-# Train or resume 5x5 Go (saves checkpoints/go_5x5_decent.pt every iteration)
-./train_decent.sh
-
-# Watch live terminal games and evaluate vs. a random baseline
-./evaluate_model.sh
-```
-
 ---
 
 ## Technical Details
 
-### Architecture Comparison
+### Engine Architecture
 
-| Aspect | `MCTS/` (Go) | `Chess/` (Chess) |
-| :--- | :--- | :--- |
-| **Board & Rules** | Pure Python `GoState` (simple-ko, area scoring) | `python-chess` + custom C++17 bitboard engine (`perft`-verified) |
-| **Input Planes** | 5 planes (current/previous stones + constant) | 119 planes (8 historical half-move frames + castling, turn, move-count, material) |
-| **Action Space** | `board_size^2 + 1` (26 for 5x5) | `8 x 8 x 73 = 4,672` AlphaZero move encoding |
-| **Network** | ResNet (`BatchNorm2d`, scalar `tanh` value) | ResNet with optional SE blocks, `BatchNorm2d`/`GroupNorm`, `conv_policy`, and 3-class `WDL` head |
-| **Self-Play** | Single-process Python MCTS | Pooled Python MCTS, shared-memory `PersistentSelfPlayServer`, or multi-threaded C++ + LibTorch JIT |
+| Component | Implementation |
+| :--- | :--- |
+| **Board & Rules** | `python-chess` + custom C++17 bitboard engine (`perft`-verified) |
+| **Input Planes** | 119 planes (8 historical half-move frames + castling, clocks, flags, material) |
+| **Action Space** | `8 x 8 x 73 = 4,672` AlphaZero move encoding |
+| **Network** | SE-ResNet (`BatchNorm2d`/`GroupNorm`, optional `conv_policy` and 3-class `WDL` head) |
+| **Self-Play** | Pooled Python MCTS, shared-memory `PersistentSelfPlayServer`, or double-buffered C++ + LibTorch JIT |
 
 ### Hardware Profiles & Strength Notes
 
