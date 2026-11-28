@@ -1,0 +1,45 @@
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments & local dependency bundles
+.venv/
+venv/
+env/
+.pydeps/
+
+# Compiled C++ / Torch extensions & build artifacts
+*.so
+*.o
+*.pyd
+build/
+dist/
+*.egg-info/
+
+# Large replay buffers (>100 MB GitHub limit), cluster caches, and PGN datasets
+*.replay.pt
+pgn/
+*.pgn
+*.pgn.gz
+*.pgn.zst
+*.cache.pt
+
+# Logs & temporary checkpoints (keep sample training & Stockfish gauntlet logs)
+*.log
+!checkpoints/train_chess.log
+!checkpoints/stockfish_gauntlet.log
+checkpoints/chess_h100*.pt
+checkpoints/chess_pretrained*.pt
+
+# Media / video assets
+*.mp4
+*.webm
+
+# OS / editor noise
+.DS_Store
+.vscode/
+.idea/
