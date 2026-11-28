@@ -1,0 +1,216 @@
+{
+  "checkpoint": "checkpoints/chess_h100_v2.pt",
+  "iteration": 49,
+  "total_games": 13720,
+  "simulations": 1024,
+  "games_per_elo": 16,
+  "results": [
+    {
+      "target_elo": 700,
+      "mode": "subfloor_calibrated",
+      "uci_elo": null,
+      "skill_level": 0,
+      "games": 16,
+      "wins": 16,
+      "draws": 0,
+      "losses": 0,
+      "white_wdl": [
+        8,
+        0,
+        0
+      ],
+      "black_wdl": [
+        8,
+        0,
+        0
+      ],
+      "score": 1.0,
+      "avg_plies": 66.0,
+      "elapsed_sec": 343.1
+    },
+    {
+      "target_elo": 800,
+      "mode": "subfloor_calibrated",
+      "uci_elo": null,
+      "skill_level": 0,
+      "games": 16,
+      "wins": 16,
+      "draws": 0,
+      "losses": 0,
+      "white_wdl": [
+        8,
+        0,
+        0
+      ],
+      "black_wdl": [
+        8,
+        0,
+        0
+      ],
+      "score": 1.0,
+      "avg_plies": 57.75,
+      "elapsed_sec": 319.6
+    },
+    {
+      "target_elo": 900,
+      "mode": "subfloor_calibrated",
+      "uci_elo": null,
+      "skill_level": 0,
+      "games": 16,
+      "wins": 16,
+      "draws": 0,
+      "losses": 0,
+      "white_wdl": [
+        8,
+        0,
+        0
+      ],
+      "black_wdl": [
+        8,
+        0,
+        0
+      ],
+      "score": 1.0,
+      "avg_plies": 69.625,
+      "elapsed_sec": 461.0
+    },
+    {
+      "target_elo": 1000,
+      "mode": "subfloor_calibrated",
+      "uci_elo": null,
+      "skill_level": 0,
+      "games": 16,
+      "wins": 12,
+      "draws": 1,
+      "losses": 3,
+      "white_wdl": [
+        6,
+        1,
+        1
+      ],
+      "black_wdl": [
+        6,
+        0,
+        2
+      ],
+      "score": 0.78125,
+      "avg_plies": 85.0,
+      "elapsed_sec": 592.6
+    },
+    {
+      "target_elo": 1100,
+      "mode": "subfloor_calibrated",
+      "uci_elo": null,
+      "skill_level": 1,
+      "games": 16,
+      "wins": 12,
+      "draws": 1,
+      "losses": 3,
+      "white_wdl": [
+        7,
+        0,
+        1
+      ],
+      "black_wdl": [
+        5,
+        1,
+        2
+      ],
+      "score": 0.78125,
+      "avg_plies": 110.5625,
+      "elapsed_sec": 733.9
+    },
+    {
+      "target_elo": 1200,
+      "mode": "subfloor_calibrated",
+      "uci_elo": null,
+      "skill_level": 2,
+      "games": 16,
+      "wins": 6,
+      "draws": 5,
+      "losses": 5,
+      "white_wdl": [
+        4,
+        3,
+        1
+      ],
+      "black_wdl": [
+        2,
+        2,
+        4
+      ],
+      "score": 0.53125,
+      "avg_plies": 103.5,
+      "elapsed_sec": 679.8
+    },
+    {
+      "target_elo": 1300,
+      "mode": "subfloor_calibrated",
+      "uci_elo": null,
+      "skill_level": 3,
+      "games": 16,
+      "wins": 2,
+      "draws": 3,
+      "losses": 11,
+      "white_wdl": [
+        2,
+        0,
+        6
+      ],
+      "black_wdl": [
+        0,
+        3,
+        5
+      ],
+      "score": 0.21875,
+      "avg_plies": 101.1875,
+      "elapsed_sec": 617.9
+    },
+    {
+      "target_elo": 1400,
+      "mode": "native_uci_elo",
+      "uci_elo": 1400,
+      "skill_level": null,
+      "games": 16,
+      "wins": 5,
+      "draws": 4,
+      "losses": 7,
+      "white_wdl": [
+        4,
+        1,
+        3
+      ],
+      "black_wdl": [
+        1,
+        3,
+        4
+      ],
+      "score": 0.4375,
+      "avg_plies": 113.9375,
+      "elapsed_sec": 786.9
+    },
+    {
+      "target_elo": 1500,
+      "mode": "native_uci_elo",
+      "uci_elo": 1500,
+      "skill_level": null,
+      "games": 16,
+      "wins": 4,
+      "draws": 2,
+      "losses": 10,
+      "white_wdl": [
+        3,
+        1,
+        4
+      ],
+      "black_wdl": [
+        1,
+        1,
+        6
+      ],
+      "score": 0.3125,
+      "avg_plies": 134.6875,
+      "elapsed_sec": 786.4
+    }
+  ]
+}
