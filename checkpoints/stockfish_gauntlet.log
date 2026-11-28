@@ -1,0 +1,10 @@
+=== Stockfish Gauntlet | ckpt=checkpoints/chess_h100_v2.pt iter=49 games=13720 sims=1024 batch=16 device=cuda engine=stockfish uci_elo_range=(1320,3190) ===
+elo=700 mode=subfloor_calibrated uci_elo=None skill=0 | MCTS W/D/L=16/0/0 (as_W=8/0/0, as_B=8/0/0) score=1.000 avg_plies=66.0 sec=343.1
+elo=800 mode=subfloor_calibrated uci_elo=None skill=0 | MCTS W/D/L=16/0/0 (as_W=8/0/0, as_B=8/0/0) score=1.000 avg_plies=57.8 sec=319.6
+elo=900 mode=subfloor_calibrated uci_elo=None skill=0 | MCTS W/D/L=16/0/0 (as_W=8/0/0, as_B=8/0/0) score=1.000 avg_plies=69.6 sec=461.0
+elo=1000 mode=subfloor_calibrated uci_elo=None skill=0 | MCTS W/D/L=12/1/3 (as_W=6/1/1, as_B=6/0/2) score=0.781 avg_plies=85.0 sec=592.6
+elo=1100 mode=subfloor_calibrated uci_elo=None skill=1 | MCTS W/D/L=12/1/3 (as_W=7/0/1, as_B=5/1/2) score=0.781 avg_plies=110.6 sec=733.9
+elo=1200 mode=subfloor_calibrated uci_elo=None skill=2 | MCTS W/D/L=6/5/5 (as_W=4/3/1, as_B=2/2/4) score=0.531 avg_plies=103.5 sec=679.8
+elo=1300 mode=subfloor_calibrated uci_elo=None skill=3 | MCTS W/D/L=2/3/11 (as_W=2/0/6, as_B=0/3/5) score=0.219 avg_plies=101.2 sec=617.9
+elo=1400 mode=native_uci_elo uci_elo=1400 skill=None | MCTS W/D/L=5/4/7 (as_W=4/1/3, as_B=1/3/4) score=0.438 avg_plies=113.9 sec=786.9
+elo=1500 mode=native_uci_elo uci_elo=1500 skill=None | MCTS W/D/L=4/2/10 (as_W=3/1/4, as_B=1/1/6) score=0.312 avg_plies=134.7 sec=786.4
