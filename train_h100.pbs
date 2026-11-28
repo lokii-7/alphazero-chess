@@ -1,0 +1,166 @@
+#!/bin/bash
+#PBS -N alphazero_chess_v2
+#PBS -q workq
+#PBS -l select=1:ncpus=8:ngpus=1:mem=32gb
+#PBS -l walltime=08:00:00
+#PBS -j oe
+#PBS -o alphazero_chess_v2.log
+
+set -euo pipefail
+
+# Optional: set CONDA_SH (path to conda.sh) and AZ_CONDA_ENV before qsub if needed
+if [ -n "${CONDA_SH:-}" ] && [ -f "$CONDA_SH" ]; then
+    # shellcheck disable=SC1090
+    source "$CONDA_SH"
+    conda activate "${AZ_CONDA_ENV:-work}"
+fi
+
+# Enforce caches and large intermediate files on high-capacity scratch storage
+CACHE_ROOT="${AZ_CACHE_ROOT:-${TMPDIR:-/tmp}/${USER:-alphazero}_cache}"
+export HF_HOME="$CACHE_ROOT/huggingface"
+export TORCHINDUCTOR_CACHE_DIR="$CACHE_ROOT/torchinductor"
+export TRITON_CACHE_DIR="$CACHE_ROOT/triton"
+export AZ_CPP_BUILD_DIR="$CACHE_ROOT/cpp_ext"
+export TORCH_EXTENSIONS_DIR="$CACHE_ROOT/torch_ext"
+export PYTHONUNBUFFERED=1
+
+CACHE_DIR="$CACHE_ROOT/alphazero"
+PGN_DIR="${AZ_PGN_DIR:-$CACHE_ROOT/pgn}"
+mkdir -p "$HF_HOME" "$TORCHINDUCTOR_CACHE_DIR" "$TRITON_CACHE_DIR" "$AZ_CPP_BUILD_DIR" "$TORCH_EXTENSIONS_DIR" "$CACHE_DIR" "$PGN_DIR"
+
+# Auto-detect best visible CUDA device allocated by PBS
+if [ -z "${CUDA_VISIBLE_DEVICES:-}" ]; then
+    BEST_DEV=$(python3 -c '
+import torch
+best_dev = 0
+best_free = -1
+for i in range(torch.cuda.device_count()):
+    try:
+        free, _ = torch.cuda.mem_get_info(i)
+        if free > best_free:
+            best_free = free
+            best_dev = i
+    except Exception:
+        pass
+print(best_dev)
+' 2>/dev/null || echo 0)
+    export CUDA_VISIBLE_DEVICES="$BEST_DEV"
+fi
+
+echo "Job started on $(hostname) with GPU device: $CUDA_VISIBLE_DEVICES"
+
+PROJECT_DIR="${PBS_O_WORKDIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)}"
+cd "$PROJECT_DIR"
+export PYTHONPATH="$PROJECT_DIR/.pydeps:${PYTHONPATH:-}"
+export PATH="$PROJECT_DIR/.pydeps/bin:${PATH:-}"
+
+PRETRAIN_CKPT="checkpoints/chess_pretrained_192x15_v2.pt"
+PRETRAIN_CACHE="$CACHE_DIR/pretrain_192x15_2m.pt"
+CHECKPOINT="checkpoints/chess_h100_v2.pt"
+REPLAY_PATH="$CACHE_DIR/chess_h100_v2.replay.pt"
+LOG_FILE="checkpoints/train_h100_v2.log"
+
+RESUME_ARGS=()
+if [ -f "$CHECKPOINT" ]; then
+    RESUME_ARGS=(--resume "$CHECKPOINT")
+else
+    if [ ! -f "$PRETRAIN_CKPT" ]; then
+        shopt -s nullglob
+        PGN_FILES=("$PGN_DIR"/*.pgn "$PGN_DIR"/*.pgn.gz "$PGN_DIR"/*.pgn.zst "$PGN_DIR"/*.zip)
+        shopt -u nullglob
+        if [ ${#PGN_FILES[@]} -gt 0 ]; then
+            echo "=== Stage 1: Multi-Threaded C++ PGN Pretraining (${#PGN_FILES[@]} file(s)) ==="
+            python3 -m Chess.pretrain \
+              --pgn "${PGN_FILES[@]}" \
+              --cpp-pgn \
+              --parse-workers 7 \
+              --min-elo 2000 \
+              --max-samples 800000 \
+              --skip-opening-plies 0 \
+              --sample-stride 2 \
+              --val-split 0.05 \
+              --channels 192 \
+              --blocks 15 \
+              --se \
+              --bn \
+              --conv-policy \
+              --wdl \
+              --epochs 5 \
+              --batch-size 512 \
+              --learning-rate 0.001 \
+              --value-weight 0.5 \
+              --num-workers 0 \
+              --cache-path "$PRETRAIN_CACHE" \
+              --checkpoint "$PRETRAIN_CKPT" \
+              --log-file "$LOG_FILE" \
+              --device cuda \
+              --bf16 \
+              --channels-last \
+              --compile
+        else
+            echo "Warning: No PGN files found in $PGN_DIR; starting RL from scratch."
+        fi
+    fi
+    if [ -f "$PRETRAIN_CKPT" ]; then
+        RESUME_ARGS=(--resume "$PRETRAIN_CKPT" --reset-optimizer)
+    fi
+fi
+
+PRETRAIN_MIX_ARGS=()
+if [ -f "$PRETRAIN_CACHE" ]; then
+    PRETRAIN_MIX_ARGS=(--pretrain-cache "$PRETRAIN_CACHE" --pretrain-mix 0.20 --pretrain-max-samples 250000)
+fi
+
+echo "=== Stage 2: Pure-C++ LibTorch Double-Buffered MCTS + Tuned Async RL ==="
+python3 -m Chess.train \
+  --channels 192 \
+  --blocks 15 \
+  --se \
+  --bn \
+  --conv-policy \
+  --wdl \
+  --cpp-mcts \
+  --cpp-jit \
+  --iterations 240 \
+  --games-per-iteration 280 \
+  --self-play-batch 224 \
+  --workers 7 \
+  --target-eval-batch 512 \
+  --batch-coalesce-ms 1.0 \
+  --simulations 256 \
+  --playout-cap-prob 0.35 \
+  --fast-simulations 64 \
+  --fpu-reduction 0.25 \
+  --forced-playouts 0.0 \
+  --random-opening-plies 2 \
+  --random-opening-prob 0.10 \
+  --resign-threshold -0.96 \
+  --resign-plies 5 \
+  --resign-disable-prob 0.25 \
+  --temperature-moves 10 \
+  --temperature 0.75 \
+  --max-plies 260 \
+  --replay-size 350000 \
+  --batch-size 512 \
+  --training-steps 96 \
+  --max-epochs-per-iter 0.5 \
+  --surprise-weight 0.0 \
+  --learning-rate 0.00005 \
+  --lr-min 0.00001 \
+  --warmup-iters 5 \
+  --weight-decay 0.0001 \
+  --ema-decay 0.995 \
+  --checkpoint "$CHECKPOINT" \
+  --replay-path "$REPLAY_PATH" \
+  --log-file "$LOG_FILE" \
+  --save-replay-every 5 \
+  --eval-every 5 \
+  --eval-games 16 \
+  --eval-simulations 64 \
+  --device cuda \
+  --bf16 \
+  --channels-last \
+  --compile \
+  --seed 7 \
+  "${PRETRAIN_MIX_ARGS[@]}" \
+  "${RESUME_ARGS[@]}"
